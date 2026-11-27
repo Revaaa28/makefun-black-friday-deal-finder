@@ -4,7 +4,7 @@
 // page. The builders are pure — main.js owns the DOM and the events.
 
 import { CHECKED_LABEL } from "./deals.js";
-import { verdictLabel, verdictBlurb, percentOff } from "./verdicts.js";
+import { verdictLabel, verdictBlurb, percentOff, dollarsSaved } from "./verdicts.js";
 import { SORTS, MIN_OFF_OPTIONS, categoriesOf, storesOf, siblingsOf, groupOf, topDrops } from "./filters.js";
 
 const esc = (s) =>
@@ -43,6 +43,7 @@ export function card(allDeals, deal) {
   </div>
   <h3 class="card-title"><a href="#/deal/${encodeURIComponent(deal.id)}">${esc(deal.title)}</a></h3>
   <p class="price-row"><span class="price">${usd(deal.price)}</span> <s class="was">${usd(deal.was)}</s></p>
+  <p class="save-line">You save ${usd(dollarsSaved(deal))}</p>
   <p class="verdict-row">${pill(deal)}</p>
   <p class="evidence">${esc(deal.evidence)}</p>
   ${compareLine(allDeals, deal)}
@@ -125,11 +126,11 @@ export function detail(allDeals, deal) {
       .map((d) => {
         const tag = d.id === deal.id ? ' class="this-row"' : "";
         const mark = d === group[0] ? ' <span class="cheapest">cheapest</span>' : "";
-        return `<tr${tag}><td>${esc(d.store)}${mark}</td><td>${usd(d.price)}</td><td><s>${usd(d.was)}</s></td><td>−${percentOff(d)}%</td><td><a href="${esc(d.url)}" rel="noopener">See it at ${esc(d.store)}</a></td></tr>`;
+        return `<tr${tag}><td>${esc(d.store)}${mark}</td><td>${usd(d.price)}</td><td><s>${usd(d.was)}</s></td><td>−${percentOff(d)}%</td><td class="save-cell">${usd(dollarsSaved(d))}</td><td><a href="${esc(d.url)}" rel="noopener">See it at ${esc(d.store)}</a></td></tr>`;
       })
       .join("");
     compare = `<h2>Same product, other stores</h2>
-<table class="compare"><thead><tr><th>Store</th><th>Price</th><th>Usual</th><th>Off</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+<table class="compare"><thead><tr><th>Store</th><th>Price</th><th>Usual</th><th>Off</th><th>You save</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
   }
   return `<p class="back"><a href="#/">&larr; All deals</a></p>
 <article class="detail">
@@ -142,7 +143,7 @@ export function detail(allDeals, deal) {
   <dl class="facts">
     <dt>Checked</dt><dd>${esc(checkedStamp(deal.checked))} (${esc(CHECKED_LABEL)})</dd>
     <dt>Price read in</dt><dd>${esc(deal.source)}, Black Friday roundup</dd>
-    <dt>You save</dt><dd>${usd(deal.was - deal.price)} against the usual price</dd>
+    <dt>You save</dt><dd>${usd(dollarsSaved(deal))} against the usual price</dd>
   </dl>
   <p><a class="btn-store big-btn" href="${esc(deal.url)}" rel="noopener">See it at ${esc(deal.store)}</a></p>
   ${compare}

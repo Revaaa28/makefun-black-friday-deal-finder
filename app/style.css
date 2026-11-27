@@ -150,7 +150,17 @@ a { color: var(--red-dark); }
 
 /* ---------- controls ---------- */
 
-.controls { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 8px 0 6px; margin-top: 10px; }
+.controls {
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0 6px;
+  margin-top: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  box-shadow: 0 6px 8px -6px rgba(23, 19, 12, 0.25);
+}
 .search-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
 .search-row label { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); }
 .search-label { flex: 1 1 260px; }
@@ -203,7 +213,14 @@ a { color: var(--red-dark); }
   flex-direction: column;
   gap: 5px;
   box-shadow: 3px 3px 0 rgba(23, 19, 12, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 5px 7px 0 rgba(23, 19, 12, 0.18);
+}
+.card-title a:focus-visible,
+.btn-store:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 
 .card-top { display: flex; justify-content: space-between; align-items: center; }
 .store { font-size: 12px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-soft); }
@@ -225,6 +242,18 @@ a { color: var(--red-dark); }
 .price-row { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .price { font-family: Georgia, serif; font-weight: 900; font-size: 27px; color: var(--red-dark); }
 .was { color: var(--grey); font-size: 15px; }
+.save-line {
+  margin: 0;
+  align-self: flex-start;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: var(--green);
+  background: #e6f2e9;
+  border: 1.5px dashed var(--green);
+  border-radius: 4px;
+  padding: 2px 8px;
+}
 
 .verdict-row { margin: 0; }
 .pill {
@@ -280,6 +309,7 @@ a { color: var(--red-dark); }
 .compare { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 15px; }
 .compare th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--ink-soft); border-bottom: 2px solid var(--ink); padding: 5px 8px; }
 .compare td { border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.compare .save-cell { font-weight: 800; color: var(--green); white-space: nowrap; }
 .compare .this-row { background: var(--paper-deep); font-weight: 700; }
 .cheapest { background: var(--green); color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 1px; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; }
 
