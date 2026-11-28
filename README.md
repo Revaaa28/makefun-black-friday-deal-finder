@@ -8,10 +8,12 @@ A hand-checked Black Friday deal board, built as a static website for the
 [black-friday-deal-finder-01](https://make.fun/bounty/black-friday-deal-finder-01)
 bounty on make.fun.
 
-The board lists 34 Black Friday deals from 6 stores (Amazon, Walmart, Best Buy,
-Target, Newegg and eBay). Every deal shows its sale price, its usual price, the
+The board lists 52 Black Friday deals from 9 stores (Amazon, Walmart, Best Buy,
+Target, Newegg, eBay, Costco, Kohl's and adidas). Every deal shows its sale
+price, its usual price, the
 computed discount, a link to the store, the time its price was checked
-(Friday, Nov 27, 2026, about 6:30 PM ET) and where the price was read — plus an
+(Friday, Nov 27, 2026, about 6:30 PM ET, with a second sweep on Saturday,
+Nov 28, about 6:35 AM ET) and where the price was read — plus an
 honest rating: **NEW LOW** for the cheapest tracked price, **STRONG** for a
 genuinely deep cut, **ROUTINE** for a fair price the store runs often, and
 **INFLATED** when the comparison price is padded. Products sold at several

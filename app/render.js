@@ -22,6 +22,19 @@ const checkedStamp = (iso) =>
     timeZone: "America/New_York",
   }) + " ET";
 
+// The deal's own check moment, spelled out in full for the detail page —
+// each deal keeps the time of the sweep that read its price.
+const checkedFull = (iso) =>
+  new Date(iso).toLocaleString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "America/New_York",
+  }) + " ET";
+
 function pill(deal) {
   return `<span class="pill pill-${esc(deal.verdict)}">${esc(verdictLabel(deal.verdict))}</span>`;
 }
@@ -46,6 +59,7 @@ export function card(allDeals, deal) {
   <p class="save-line">You save ${usd(dollarsSaved(deal))}</p>
   <p class="verdict-row">${pill(deal)}</p>
   <p class="evidence">${esc(deal.evidence)}</p>
+  ${deal.terms ? `<p class="terms">Good to know: ${esc(deal.terms)}</p>` : ""}
   ${compareLine(allDeals, deal)}
   <p class="checked">Checked ${esc(checkedStamp(deal.checked))} · via ${esc(deal.source)}</p>
   <p class="card-actions">
@@ -141,9 +155,10 @@ export function detail(allDeals, deal) {
   <p class="verdict-blurb">${esc(verdictBlurb(deal.verdict))}</p>
   <p class="evidence big-evidence">${esc(deal.evidence)}</p>
   <dl class="facts">
-    <dt>Checked</dt><dd>${esc(checkedStamp(deal.checked))} (${esc(CHECKED_LABEL)})</dd>
+    <dt>Checked</dt><dd>${esc(checkedFull(deal.checked))}</dd>
     <dt>Price read in</dt><dd>${esc(deal.source)}, Black Friday roundup</dd>
     <dt>You save</dt><dd>${usd(dollarsSaved(deal))} against the usual price</dd>
+    ${deal.terms ? `<dt>Good to know</dt><dd>${esc(deal.terms)}</dd>` : ""}
   </dl>
   <p><a class="btn-store big-btn" href="${esc(deal.url)}" rel="noopener">See it at ${esc(deal.store)}</a></p>
   ${compare}
