@@ -49,6 +49,13 @@ export function dollarsSaved(deal) {
   return Math.max(0, deal.was - deal.price);
 }
 
+// The board's total verified savings: every deal's usual price minus its
+// sale price, summed and rounded to the cent. Computed from the data, so
+// the masthead figure can never drift from the deals on the board.
+export function totalSaved(allDeals) {
+  return Math.round(allDeals.reduce((sum, d) => sum + dollarsSaved(d), 0) * 100) / 100;
+}
+
 // Higher is better. The verdict dominates; percent off and dollars saved
 // break the order inside a verdict tier, with diminishing weight so a huge
 // ticket price cannot bury a better-rated deal.

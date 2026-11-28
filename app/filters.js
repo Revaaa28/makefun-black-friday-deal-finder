@@ -100,6 +100,30 @@ export function groupOf(allDeals, deal) {
   return allDeals.filter((d) => d.group === deal.group).sort((a, b) => a.price - b.price);
 }
 
+// Every product sold at more than one store, as { key, deals } with the
+// deals cheapest first — the raw material for the comparisons strip.
+// Bigger groups come first, then the deeper saving.
+export function groupsOf(allDeals) {
+  const byKey = new Map();
+  for (const d of allDeals) {
+    if (!d.group) continue;
+    if (!byKey.has(d.group)) byKey.set(d.group, []);
+    byKey.get(d.group).push(d);
+  }
+  return [...byKey.entries()]
+    .filter(([, members]) => members.length > 1)
+    .map(([key, members]) => ({
+      key,
+      deals: [...members].sort((a, b) => a.price - b.price),
+    }))
+    .sort(
+      (a, b) =>
+        b.deals.length - a.deals.length ||
+        dollarsSaved(b.deals[0]) - dollarsSaved(a.deals[0]) ||
+        a.deals[0].title.localeCompare(b.deals[0].title),
+    );
+}
+
 // The three highest-scored deals for the Top drops strip.
 export function topDrops(allDeals, n = 3) {
   return sortDeals(allDeals, "rated").slice(0, n);

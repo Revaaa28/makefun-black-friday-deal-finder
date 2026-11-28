@@ -4,8 +4,8 @@
 // page. The builders are pure — main.js owns the DOM and the events.
 
 import { CHECKED_LABEL } from "./deals.js";
-import { verdictLabel, verdictBlurb, percentOff, dollarsSaved } from "./verdicts.js";
-import { SORTS, MIN_OFF_OPTIONS, categoriesOf, storesOf, siblingsOf, groupOf, topDrops } from "./filters.js";
+import { verdictLabel, verdictBlurb, percentOff, dollarsSaved, totalSaved } from "./verdicts.js";
+import { SORTS, MIN_OFF_OPTIONS, categoriesOf, storesOf, siblingsOf, groupOf, groupsOf, topDrops } from "./filters.js";
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -84,6 +84,24 @@ function topStrip(allDeals) {
   return `<section class="top-drops"><h2>Top drops</h2><div class="top-list">${items}</div></section>`;
 }
 
+// The same product at several stores, one compact row per product: where
+// it is sold, and where it is cheapest. Driven entirely by the group data.
+function compareStrip(allDeals) {
+  const groups = groupsOf(allDeals);
+  if (!groups.length) return "";
+  const rows = groups
+    .map((g) => {
+      const cheapest = g.deals[0];
+      return `<a class="cmp-row" href="#/deal/${encodeURIComponent(cheapest.id)}">
+    <span class="cmp-title">${esc(cheapest.title)}</span>
+    <span class="cmp-stores">${g.deals.length} stores</span>
+    <span class="cmp-best">cheapest: ${esc(cheapest.store)} <b>${usd(cheapest.price)}</b></span>
+  </a>`;
+    })
+    .join("");
+  return `<section class="compared"><h2>Compared across stores</h2><div class="cmp-list">${rows}</div></section>`;
+}
+
 function controls(allDeals, state, shownCount) {
   const cats = ["All", ...categoriesOf(allDeals)];
   const chips = cats
@@ -119,9 +137,10 @@ export function board(allDeals, state, shown) {
     ? shown.map((d) => card(allDeals, d)).join("")
     : `<p class="empty">No deal matches that search. Loosen a filter — the board holds ${allDeals.length} checked deals.</p>`;
   return `<div class="board-head">
-  <p class="stamp">Prices checked ${esc(CHECKED_LABEL)} · ${allDeals.length} deals · ${storesOf(allDeals).length} stores</p>
+  <p class="stamp">Prices checked ${esc(CHECKED_LABEL)} · ${allDeals.length} deals · ${storesOf(allDeals).length} stores · ${usd(totalSaved(allDeals))} verified savings</p>
 </div>
 ${topStrip(allDeals)}
+${compareStrip(allDeals)}
 ${controls(allDeals, state, shown.length)}
 <main class="grid" id="grid">${grid}</main>`;
 }
@@ -154,12 +173,16 @@ export function detail(allDeals, deal) {
   <p class="verdict-row">${pill(deal)}</p>
   <p class="verdict-blurb">${esc(verdictBlurb(deal.verdict))}</p>
   <p class="evidence big-evidence">${esc(deal.evidence)}</p>
-  <dl class="facts">
-    <dt>Checked</dt><dd>${esc(checkedFull(deal.checked))}</dd>
-    <dt>Price read in</dt><dd>${esc(deal.source)}, Black Friday roundup</dd>
-    <dt>You save</dt><dd>${usd(dollarsSaved(deal))} against the usual price</dd>
-    ${deal.terms ? `<dt>Good to know</dt><dd>${esc(deal.terms)}</dd>` : ""}
-  </dl>
+  <div class="receipt" role="table" aria-label="Price receipt">
+    <p class="receipt-head">The Drop List · price receipt</p>
+    <div class="receipt-row" role="row"><span>Usual price</span><span class="receipt-num">${usd(deal.was)}</span></div>
+    <div class="receipt-row" role="row"><span>Sale price</span><span class="receipt-num">${usd(deal.price)}</span></div>
+    <div class="receipt-row receipt-total" role="row"><span>You save</span><span class="receipt-num">${usd(dollarsSaved(deal))} (−${percentOff(deal)}%)</span></div>
+    <div class="receipt-row" role="row"><span>Price read in</span><span>${esc(deal.source)}, Black Friday roundup</span></div>
+    <div class="receipt-row" role="row"><span>Checked</span><span>${esc(checkedFull(deal.checked))}</span></div>
+    ${deal.terms ? `<div class="receipt-row" role="row"><span>Good to know</span><span>${esc(deal.terms)}</span></div>` : ""}
+    <p class="receipt-foot">Checked by hand · the store's page has the last word</p>
+  </div>
   <p><a class="btn-store big-btn" href="${esc(deal.url)}" rel="noopener">See it at ${esc(deal.store)}</a></p>
   ${compare}
 </article>`;
